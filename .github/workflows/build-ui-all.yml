@@ -1,6 +1,7 @@
 name: Build every UI binary
 
-# This workflow intentionally lives only in the UI branch.
+# The full matrix lives on GUI-part_2. The default branch carries a small
+# dispatcher at this same path so GitHub exposes the Run workflow button.
 # A push to GUI-part_2 starts the full 34-archive build automatically.
 # A tag ui-vX.Y builds the same matrix and publishes the archives to a GitHub Release.
 on:
@@ -112,7 +113,7 @@ jobs:
           # x86 translation unit dies on asm/errno.h. lib32stdc++ is the
           # matching C++ runtime.
           gccmajor=$(g++ -dumpversion | cut -d. -f1)
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+          sudo DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC apt-get install -y \
             build-essential \
             g++-multilib \
             libc6-dev-i386 \
@@ -136,7 +137,7 @@ jobs:
       # every Linux row comes out of the same image and starts on the same
       # range of distributions. SFML needs its X11 and GL headers for the
       # target architecture too, which is what the :arm64 packages are.
-      - name: Install the aarch64 cross toolchain
+      - name: Install the arm64 cross toolchain
         shell: bash
         run: |
           set -euo pipefail
@@ -172,7 +173,7 @@ jobs:
                grep -i '^URI:' | grep -qv 'ports\.ubuntu\.com'; then
             echo "::warning::something other than ports.ubuntu.com is listed for arm64"
           fi
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+          sudo DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC apt-get install -y \
             crossbuild-essential-arm64 \
             libx11-dev:arm64 \
             libxrandr-dev:arm64 \

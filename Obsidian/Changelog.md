@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-08-24 00:08 — Fix manual UI build and Linux prompts
+
+Status:
+- Written
+- Tested: static workflow assertions
+
+Changed:
+- `.github/workflows/build-ui-all.yml`
+  - Documented the default-branch dispatcher required for the **Run workflow** button.
+  - Added `TZ=Etc/UTC` to both noninteractive Linux package installations.
+  - Renamed the visible step from `aarch64` to `arm64`; valid GNU `aarch64-*` tool identifiers remain unchanged.
+
+Cause:
+- GitHub requires a manually dispatched workflow to exist on the repository's default branch; the full UI matrix lives on `GUI-part_2`.
+- The Linux dependency install could invoke `tzdata` without an explicit timezone.
+- The user-facing architecture label did not match the release's `arm64` naming.
+
+Effect:
+- Linux dependency installation has a deterministic noninteractive UTC timezone.
+- The workflow displays `arm64` while retaining correct compiler names.
+- The full workflow can be targeted by the default-branch dispatcher without running UI build commands from solver source.
+
+Validation:
+- Exact workflow assertions: `workflow_dispatch=1`, UTC/noninteractive installs `=2`, `arm64` label `=1`, old label `=0`, tabs `=0`.
+- Result: passed.
+
+Remaining:
+- Run the committed workflows on GitHub and verify the manual dispatch plus Linux dependency installation.
+
 ## 2026-08-21 17:35 — Add full UI release matrix and ./output default
 
 Status:
