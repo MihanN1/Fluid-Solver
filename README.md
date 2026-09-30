@@ -1,6 +1,46 @@
 (High performance computing, GPU acceleration, Multiprocessing and load balancing is included here)
-# Fluid-Solver
-TO UNINSTALL EVERYTHING THE INSTALLER INSTALLED, U NEED TO LAUNCH 'unins....' FILE IN CORE FOLDER.
+# Fluid-Solver-3D (HPC-Accelerated Aerodynamic CFD Environment)
+
+# Fluid-Solver-3D (HPC-Accelerated Aerodynamic CFD Environment)
+
+A high-performance, bit-identical 3D incompressible Navier-Stokes & Compressible Euler solver written from scratch in C++17, designed specifically for external aerodynamic flows around arbitrary complex engineering geometries.
+
+---
+
+## 🏎️ Formula 1 & Aerospace Relevance
+In modern motorsport engineering under strict FIA cost caps and limited CFD cluster hours, simulation speed, solver scalability, and custom numerical methods dictate aerodynamic performance. This project targets **CFD Methodology, Numerical Software Development, and HPC Engineering** workflows:
+* **HPC Core:** Pure hardware utilization via vectorized SIMD kernels (AVX2), multi-threaded domain decomposition (OpenMP 3.0), and massive parallelization of the heaviest pressure fields on GPU (NVIDIA CUDA).
+* **High-Fidelity Tracking:** Implements **Chorin Projection** on a **staggered MAC grid** combined with a robust **Imimmersed Boundary Method** to resolve transient flows around aerodynamic shapes without mesh-regeneration bottlenecks.
+* **Compressible High-Speed Aerodynamics:** Features a secondary standalone **Compressible Euler Core** with **HLLC Riemann fluxes**, shock-capturing capabilities, and multi-component gas tracking (e.g., air/helium mixing benchmarks) optimized for transonic/supersonic regimes.
+* **Dynamic Refinement:** Integrated 3D **Adaptive Mesh Refinement (AMR)** via Berger-Rigoutsos patch clustering to dynamically focus compute budgets on high-vorticity boundary layers, shear layers, and wake structures.
+
+---
+
+## 💻 Tech Stack Dashboard & Hardware Exploitation
+
+This engine architecture enforces a strict separation of concerns across the computing hierarchy to eliminate bottlenecks and squeeze maximum performance out of both host and device hardware:
+
+## 📊 Core Performance & Scalability Benchmarks
+
+Every optimization in this engine was written to maximize throughput without altering the core numerical formulation.
+
+| Benchmark Case | Grid Size / Geometry | Architecture / Hardware | Metric / Throughput |
+| :--- | :--- | :--- | :--- |
+| **Voxelization Speed** | $128^3$ grid vs. 50k triangles | CPU Multi-threaded (OpenMP) | **~5 ms** per step (on-the-fly mesh generation) |
+| **HPC Throughput** | $512 \times 256$ cells | 2x 2.1 GHz Xeon Cores | **~150 ns** per cell-step ($\approx 105$ cycles/Riemann loop) |
+| **Bit-Identical Continuity** | $n_z = 1$ Plane Verification | AVX2 vs. Scalar Paths | **0.000e+00** relative error against baseline |
+| **Conservation Rigor** | Rigid-Body Free Tumbling | 6-DoF Quaternion Integrator | Torque-free $|L|$ conserved to **$3.6 \times 10^{-5}$** over 20k steps |
+| **Poisson Convergence** | 816:1 Density Jump Matrix | Krylov Conjugate Gradient + V-Cycle | Converges to $10^{-6}$ residual in **27 iterations** |
+
+---
+
+## 🛠️ Key Architectural Highlights
+
+* **Zero-Allocation Hot Path:** Inner compute loops contain zero dynamic memory allocations, zero explicit conditional branching in stencil sweeps, and completely pre-computed reciprocal metrics to eliminate hardware division latency ($~20$ cycles saved per cell face).
+* **Perfect Identity Discretization:** The pressure operator encodes exact boundary conditions into its internal coefficients, guaranteeing that $L = \text{div} \circ \text{grad}$ holds exactly at face level, eliminating global divergence accumulation drift.
+* **Tensor-Product Multigrid Hierarchy:** Features custom semi-coarsening down to isotropy for extreme grid aspect ratios. A pure V-cycle over three axes drops fine-grid sweep costs to just $8/7$, outperforming standard 2D $4/3$ limits.
+* **Lossless Restart Compression:** Serializes staggered-grid face velocity fields down to **~19 bytes per cell** (a $73\%$ storage reduction) using delta-prediction zigzag variable-byte encodings while remaining bit-accurate upon resumption.
+
 
 > **1.0 is still the version, and it is no longer the last thing that happened.**
 >
@@ -502,6 +542,8 @@ Supported compilers:
 ---
 
 # Build (PowerShell)
+
+TO UNINSTALL EVERYTHING THE INSTALLER INSTALLED, U NEED TO LAUNCH 'unins....' FILE IN CORE FOLDER.
 
 ```powershell
 cd "...\Fluid-Solver"
