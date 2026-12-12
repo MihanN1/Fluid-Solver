@@ -1,7 +1,3 @@
-Формулы переведены в тот же синтаксис, что в эталоне: инлайн—`` $`...`$ ``, выключные — блоки ```math.
-
----
-
 # Fluid-Solver-3D
 
 A three-dimensional incompressible Navier–Stokes solver for external flows around arbitrary engineering geometries, written from scratch in C++17 with no third-party dependency beyond two vendored header-only geometry readers. Velocity lives on a staggered MAC grid and is advanced by the Chorin projection method; bodies enter as an immersed-boundary mask, so a geometry is never re-meshed. A second, independent solver on the same grid and the same mask adds the compressible Euler equations with HLLC fluxes, shock capturing and two-gas mixing, and an adaptive refinement hierarchy places patches where the flow asks for them.
